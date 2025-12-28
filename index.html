@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#208085">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Activity Tracker">
+    <title>Daily Activity Tracker</title>
+    <style>
+        :root {
+            --color-cream-50: rgba(252, 252, 249, 1);
+            --color-cream-100: rgba(255, 255, 253, 1);
+            --color-slate-500: rgba(98, 108, 113, 1);
+            --color-slate-900: rgba(19, 52, 59, 1);
+            --color-teal-300: rgba(50, 184, 198, 1);
+            --color-teal-500: rgba(33, 128, 141, 1);
+            --color-teal-600: rgba(29, 116, 128, 1);
+            --color-orange-500: rgba(168, 75, 47, 1);
+            --color-bg-3: rgba(34, 197, 94, 0.08);
+            --color-bg-7: rgba(236, 72, 153, 0.08);
+            --color-bg-8: rgba(6, 182, 212, 0.08);
+            --color-background: var(--color-cream-50);
+            --color-surface: var(--color-cream-100);
+            --color-text: var(--color-slate-900);
+            --color-text-secondary: var(--color-slate-500);
+            --color-primary: var(--color-teal-500);
+            --color-primary-hover: var(--color-teal-600);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --color-background: rgba(31, 33, 33, 1);
+                --color-surface: rgba(38, 40, 40, 1);
+                --color-text: rgba(245, 245, 245, 1);
+                --color-text-secondary: rgba(167, 169, 169, 0.7);
+                --color-primary: var(--color-teal-300);
+                --color-primary-hover: var(--color-teal-400);
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--color-background);
+            color: var(--color-text);
+            padding: 20px;
+            min-height: 100vh;
+            padding-top: max(20px, env(safe-area-inset-top));
+            padding-bottom: max(20px, env(safe-area-inset-bottom));
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-teal-300));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .clock-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .analog-clock {
+            width: 180px;
+            height: 180px;
+            border: 6px solid var(--color-primary);
+            border-radius: 50%;
+            position: relative;
+            background: var(--color-surface);
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .clock-center {
+            width: 12px;
+            height: 12px;
+            background: var(--color-primary);
+            border-radius: 50%;
+            position: absolute;
+            z-index: 10;
+        }
+
+        .hand {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom center;
+            background: var(--color-primary);
+            border-radius: 2px;
+        }
+
+        .hour-hand {
+            width: 4px;
+            height: 45px;
+            margin-left: -2px;
+            opacity: 0.8;
+        }
+
+        .minute-hand {
+            width: 3px;
+            height: 60px;
+            margin-left: -1.5px;
+            opacity: 0.9;
+        }
+
+        .second-hand {
+            width: 2px;
+            height: 65px;
+            margin-left: -1px;
+            background: var(--color-orange-500);
+        }
+
+        .clock-number {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-primary);
+        }
+
+        .clock-number span {
+            display: inline-block;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .time-display {
+            font-size: 1.5em;
+            color: var(--color-primary);
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .day-display {
+            font-size: 1.2em;
+            color: var(--color-text-secondary);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--color-surface);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .card h2 {
+            font-size: 1.3em;
+            margin-bottom: 16px;
+            color: var(--color-text);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .current-activity {
+            background: linear-gradient(135deg, var(--color-bg-3), var(--color-bg-8));
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .activity-name {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: var(--color-primary);
+            margin-bottom: 10px;
+        }
+
+        .activity-time {
+            font-size: 1.1em;
+            color: var(--color-text-secondary);
+            margin-bottom: 10px;
+        }
+
+        .time-remaining {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: var(--color-orange-500);
+        }
+
+        .next-activity {
+            background: var(--color-bg-7);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--color-teal-500);
+        }
+
+        .next-activity-label {
+            font-size: 0.9em;
+            color: var(--color-text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .next-activity-name {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: var(--color-text);
+            margin-bottom: 5px;
+        }
+
+        .next-activity-time {
+            font-size: 0.95em;
+            color: var(--color-text-secondary);
+        }
+
+        .schedule-list {
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+
+        .schedule-item {
+            padding: 12px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            transition: background-color 0.2s;
+        }
+
+        .schedule-item:last-child {
+            border-bottom: none;
+        }
+
+        .schedule-item.active {
+            background-color: var(--color-bg-3);
+            font-weight: 600;
+        }
+
+        .schedule-item.past {
+            opacity: 0.6;
+        }
+
+        .schedule-time {
+            min-width: 90px;
+            font-weight: 600;
+            color: var(--color-primary);
+            font-size: 0.95em;
+        }
+
+        .schedule-activity {
+            flex: 1;
+            font-size: 0.95em;
+            color: var(--color-text);
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            background-color: var(--color-primary);
+            color: #fcfcf9;
+        }
+
+        button:hover {
+            background-color: var(--color-primary-hover);
+            transform: translateY(-2px);
+        }
+
+        button.secondary {
+            background-color: rgba(0, 0, 0, 0.1);
+            color: var(--color-text);
+        }
+
+        button.secondary:hover {
+            background-color: rgba(0, 0, 0, 0.15);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--color-primary);
+            color: #fcfcf9;
+            padding: 16px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            animation: slideIn 0.3s ease;
+            z-index: 1000;
+            max-width: 400px;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .timezone-info {
+            text-align: center;
+            font-size: 0.9em;
+            color: var(--color-text-secondary);
+            margin-top: 20px;
+        }
+
+        .install-info {
+            background-color: var(--color-bg-3);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 0.9em;
+            border-left: 4px solid var(--color-primary);
+        }
+
+        .install-info strong {
+            color: var(--color-primary);
+        }
+
+        .offline-indicator {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            padding: 10px 16px;
+            background-color: var(--color-bg-3);
+            color: var(--color-primary);
+            border-radius: 8px;
+            font-size: 0.9em;
+            font-weight: 600;
+            display: none;
+            z-index: 999;
+        }
+
+        .offline-indicator.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⏰ Daily Activity Tracker</h1>
+            <div class="clock-container">
+                <div class="analog-clock">
+                    <div class="clock-number" id="clockNumbers"></div>
+                    <div class="hand hour-hand" id="hourHand"></div>
+                    <div class="hand minute-hand" id="minuteHand"></div>
+                    <div class="hand second-hand" id="secondHand"></div>
+                    <div class="clock-center"></div>
+                </div>
+            </div>
+            <div class="time-display" id="currentTime">00:00:00</div>
+            <div class="day-display" id="currentDay">Loading...</div>
+        </div>
+
+        <div class="main-content">
+            <div class="card">
+                <h2>📍 Current Activity</h2>
+                <div id="currentActivityContainer">
+                    <div style="text-align: center; color: var(--color-text-secondary); padding: 40px 20px;">
+                        Loading schedule...
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>⏭️ What's Next?</h2>
+                <div id="nextActivityContainer">
+                    <div style="text-align: center; color: var(--color-text-secondary); padding: 40px 20px;">
+                        Loading...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>📋 Today's Schedule</h2>
+            <div class="controls">
+                <button onclick="toggleNotifications()">🔔 <span id="notificationStatus">Enable Notifications</span></button>
+                <button class="secondary" onclick="scrollToNow()">📍 Jump to Now</button>
+            </div>
+            <div class="schedule-list" id="scheduleList">
+                Loading...
+            </div>
+        </div>
+
+        <div class="timezone-info">
+            ⏰ India Standard Time (IST/GMT+5:30) | Notifications enabled on time changes
+        </div>
+
+        <div class="install-info">
+            <strong>📱 To install on home screen:</strong><br>
+            <strong>Android:</strong> Tap menu (⋮) → "Install app"<br>
+            <strong>iPhone:</strong> Tap Share → "Add to Home Screen"<br>
+            <strong>📶 Works offline after first load!</strong>
+        </div>
+    </div>
+
+    <div class="offline-indicator" id="offlineIndicator">📡 Offline Mode (cached data)</div>
+
+    <script>
+        // Register Service Worker for offline support
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js').catch(err => {
+                console.log('Service Worker registration failed:', err);
+            });
+        }
+
+        // Track online/offline status
+        window.addEventListener('online', () => {
+            document.getElementById('offlineIndicator').classList.remove('active');
+        });
+
+        window.addEventListener('offline', () => {
+            document.getElementById('offlineIndicator').classList.add('active');
+        });
+
+        const SCHEDULE = {
+            Monday: [
+                { start: '06:00', end: '07:00', activity: '⏰ Wake up, Morning routine' },
+                { start: '07:00', end: '07:30', activity: '🥣 Breakfast + Review goals' },
+                { start: '07:30', end: '09:00', activity: '🎹 Musical Instrument Practice (1.5 hrs)' },
+                { start: '09:00', end: '09:30', activity: '🚗 Commute to college' },
+                { start: '09:30', end: '10:25', activity: '📚 College: Self-Study/Library (CFD revision)' },
+                { start: '10:25', end: '11:20', activity: '📚 College: Self-Study/Library (ASI subject)' },
+                { start: '11:20', end: '12:20', activity: '☕ College RECESS (Lunch)' },
+                { start: '12:20', end: '13:15', activity: '📚 College: Self-Study/Library (FEM)' },
+                { start: '13:15', end: '14:10', activity: '📚 College: Self-Study/Library (Pending work)' },
+                { start: '14:10', end: '14:30', activity: '☕ College RECESS (Snack)' },
+                { start: '14:30', end: '15:25', activity: '📚 College: Self-Study/Library (Preview topics)' },
+                { start: '15:25', end: '16:20', activity: '📚 College: Self-Study/Library (PME prep)' },
+                { start: '16:20', end: '17:00', activity: '🚗 Commute back + Short break' },
+                { start: '17:00', end: '18:30', activity: '🐍 Python Learning (1.5 hrs - tutorials, coding)' },
+                { start: '18:30', end: '19:00', activity: '☕ Light snack + Break' },
+                { start: '19:00', end: '20:30', activity: '💻 CAD Software Learning (1.5 hrs - practical)' },
+                { start: '20:30', end: '21:00', activity: '📋 Review college topics + Prepare tomorrow' },
+                { start: '21:00', end: '21:30', activity: '🍳 Heat pre-cooked meal + Kitchen cleanup' },
+                { start: '21:30', end: '22:00', activity: '💆 Dinner + Relaxation' },
+                { start: '22:00', end: '22:30', activity: '🌐 Language Learning (vocabulary + listening - Anki + podcast)' },
+                { start: '22:30', end: '06:00', activity: '😴 SLEEP (7 hours)' }
+            ],
+            Tuesday: [
+                { start: '06:00', end: '07:00', activity: '⏰ Wake up, Morning routine' },
+                { start: '07:00', end: '07:30', activity: '🥣 Breakfast + Review goals' },
+                { start: '07:30', end: '09:00', activity: '🔧 Analysis Software Learning (1.5 hrs)' },
+                { start: '09:00', end: '09:30', activity: '🚗 Commute to college' },
+                { start: '09:30', end: '10:25', activity: '📚 College: PME (ONLINE) NPTEL' },
+                { start: '10:25', end: '11:20', activity: '📚 College: PME (ONLINE) NPTEL' },
+                { start: '11:20', end: '12:20', activity: '☕ College RECESS (Lunch)' },
+                { start: '12:20', end: '13:15', activity: '📚 College: Self-Study (PME concepts)' },
+                { start: '13:15', end: '14:10', activity: '📚 College: Self-Study (ASC/CFD)' },
+                { start: '14:10', end: '14:30', activity: '☕ College RECESS (Snack)' },
+                { start: '14:30', end: '15:25', activity: '📚 College: Self-Study (FEM problems)' },
+                { start: '15:25', end: '16:20', activity: '📚 College: PME (NPTEL)-VM' },
+                { start: '16:20', end: '17:00', activity: '🚗 Commute back + Break' },
+                { start: '17:00', end: '18:30', activity: '🐍 Python Learning (1.5 hrs - projects)' },
+                { start: '18:30', end: '19:00', activity: '☕ Light snack + Break' },
+                { start: '19:00', end: '20:00', activity: '🎹 Musical Instrument Practice (1 hr)' },
+                { start: '20:00', end: '20:30', activity: '📋 College assignments' },
+                { start: '20:30', end: '21:00', activity: '📋 Prepare tomorrow + Personal time' },
+                { start: '21:00', end: '21:30', activity: '🍳 Heat pre-cooked meal + Kitchen cleanup' },
+                { start: '21:30', end: '22:00', activity: '💆 Dinner + Relaxation' },
+                { start: '22:00', end: '22:30', activity: '🌐 Language Learning (vocabulary + listening - Anki + podcast)' },
+                { start: '22:30', end: '06:00', activity: '😴 SLEEP (7 hours)' }
+            ],
+            Wednesday: [
+                { start: '06:00', end: '07:00', activity: '⏰ Wake up, Morning routine' },
+                { start: '07:00', end: '07:30', activity: '🥣 Breakfast + Review goals' },
+                { start: '07:30', end: '09:00', activity: '🐍 Python Learning (1.5 hrs - morning focus)' },
+                { start: '09:00', end: '09:30', activity: '🚗 Commute to college' },
+                { start: '09:30', end: '10:25', activity: '📚 College: ASI (VM)' },
+                { start: '10:25', end: '11:20', activity: '📚 College: CFD (VKN)' },
+                { start: '11:20', end: '12:20', activity: '☕ College RECESS (Lunch)' },
+                { start: '12:20', end: '13:15', activity: '📚 College: FEM (VR)' },
+                { start: '13:15', end: '14:10', activity: '📚 College: ASC (NSD)' },
+                { start: '14:10', end: '14:30', activity: '☕ College RECESS (Snack)' },
+                { start: '14:30', end: '15:25', activity: '📚 College: ASI (VM)' },
+                { start: '15:25', end: '16:20', activity: '📚 College: Self-Study/Library' },
+                { start: '16:20', end: '17:00', activity: '🚗 Commute back + Break' },
+                { start: '17:00', end: '18:30', activity: '💻 CAD Software Learning (1.5 hrs)' },
+                { start: '18:30', end: '19:00', activity: '☕ Light snack + Break' },
+                { start: '19:00', end: '20:30', activity: '🔧 Analysis Software Learning (1.5 hrs)' },
+                { start: '20:30', end: '21:15', activity: '📋 Review CFD, ASI, FEM + Prepare tomorrow' },
+                { start: '21:15', end: '06:00', activity: '😴 SLEEP (8.75 hours)' }
+            ],
+            Thursday: [
+                { start: '06:00', end: '07:00', activity: '⏰ Wake up, Morning routine' },
+                { start: '07:00', end: '07:30', activity: '🥣 Breakfast + Review goals' },
+                { start: '07:30', end: '09:00', activity: '🎹 Musical Instrument Practice (1.5 hrs)' },
+                { start: '09:00', end: '09:30', activity: '🚗 Commute to college' },
+                { start: '09:30', end: '10:25', activity: '📚 College: ASI (VM)' },
+                { start: '10:25', end: '11:20', activity: '📚 College: ES (PC)' },
+                { start: '11:20', end: '12:20', activity: '☕ College RECESS (Lunch)' },
+                { start: '12:20', end: '13:15', activity: '📚 College: ASC (NSD)' },
+                { start: '13:15', end: '14:10', activity: '📚 College: FEM (VR)' },
+                { start: '14:10', end: '14:30', activity: '☕ College RECESS (Snack)' },
+                { start: '14:30', end: '15:25', activity: '📚 College: CFD (VKN)' },
+                { start: '15:25', end: '16:20', activity: '📚 College: Self-Study/Library' },
+                { start: '16:20', end: '17:00', activity: '🚗 Commute back + Break' },
+                { start: '17:00', end: '18:30', activity: '🐍 Python Learning (1.5 hrs - advanced topics)' },
+                { start: '18:30', end: '19:00', activity: '☕ Light snack + Break' },
+                { start: '19:00', end: '20:00', activity: '🔧 Analysis Software Learning (1 hr)' },
+                { start: '20:00', end: '21:00', activity: '🍳 Quick batch cook (Thu-Sat meals, 1 hr)' },
+                { start: '21:00', end: '21:30', activity: '🍳 Dinner (fresh from cooking)' },
+                { start: '21:30', end: '22:00', activity: '🍳 Kitchen cleanup + Night routine' },
+                { start: '22:00', end: '22:30', activity: '🌐 Language Learning (vocabulary + listening - Anki + podcast)' },
+                { start: '22:30', end: '06:00', activity: '😴 SLEEP (7.5 hours)' }
+            ],
+            Friday: [
+                { start: '06:00', end: '07:00', activity: '⏰ Wake up, Morning routine' },
+                { start: '07:00', end: '07:30', activity: '🥣 Breakfast + Review goals' },
+                { start: '07:30', end: '09:00', activity: '💻 CAD Software Learning (1.5 hrs)' },
+                { start: '09:00', end: '09:30', activity: '🚗 Commute to college' },
+                { start: '09:30', end: '11:20', activity: '📚 College: CFD LAB 6A21 (VR)' },
+                { start: '11:20', end: '12:20', activity: '☕ College RECESS (Lunch)' },
+                { start: '12:20', end: '14:10', activity: '📚 College: CFD LAB 6A22 (ATS)' },
+                { start: '14:10', end: '14:30', activity: '☕ College RECESS (Snack)' },
+                { start: '14:30', end: '15:25', activity: '📚 College: CFD (VKN)' },
+                { start: '15:25', end: '16:20', activity: '📚 College: Self-Study/Library' },
+                { start: '16:20', end: '17:00', activity: '🚗 Commute back + Break' },
+                { start: '17:00', end: '18:30', activity: '🐍 Python Learning (1.5 hrs - week wrap-up)' },
+                { start: '18:30', end: '19:30', activity: '☕ Light snack + Relaxation' },
+                { start: '19:30', end: '20:30', activity: '🎹 Musical Instrument Practice (1 hr)' },
+                { start: '20:30', end: '21:00', activity: '💆 Personal time + Relax' },
+                { start: '21:00', end: '21:30', activity: '🍳 Heat pre-cooked meal + Kitchen cleanup' },
+                { start: '21:30', end: '22:30', activity: '💆 Dinner + Entertainment (movie/friends)' },
+                { start: '22:30', end: '07:00', activity: '😴 SLEEP (8.5 hours - weekend recovery)' }
+            ],
+            Saturday: [
+                { start: '07:00', end: '08:00', activity: '⏰ Wake up (extra sleep), Morning routine' },
+                { start: '08:00', end: '08:30', activity: '🥣 Breakfast + Review goals' },
+                { start: '08:30', end: '09:00', activity: '🚗 Commute to college' },
+                { start: '09:30', end: '11:20', activity: '📚 College: ASC Tutorial (NSD)' },
+                { start: '11:20', end: '12:20', activity: '☕ College RECESS (Lunch)' },
+                { start: '12:20', end: '14:10', activity: '📚 College: ASC Tutorial (NSD)' },
+                { start: '14:10', end: '14:30', activity: '☕ College RECESS (Snack)' },
+                { start: '14:30', end: '15:25', activity: '📚 College: ASC (NSD)' },
+                { start: '15:25', end: '16:20', activity: '📚 College: FEM (VR)' },
+                { start: '16:20', end: '17:00', activity: '🚗 Commute back + Break' },
+                { start: '17:00', end: '18:30', activity: '🔧 Analysis Software Learning (1.5 hrs)' },
+                { start: '18:30', end: '19:00', activity: '☕ Light snack + Break' },
+                { start: '19:00', end: '20:30', activity: '💻 CAD Software Learning (1.5 hrs)' },
+                { start: '20:00', end: '21:00', activity: '🌐 Language Learning (reading + writing exercises - 1 hr)' },
+                { start: '21:00', end: '07:00', activity: '😴 SLEEP (8 hours)' }
+            ],
+            Sunday: [
+                { start: '07:00', end: '08:00', activity: '⏰ Wake up naturally, Yoga/stretch' },
+                { start: '08:00', end: '09:00', activity: '🥣 Relaxed breakfast + Weekly planning' },
+                { start: '09:00', end: '11:00', activity: '🐍 Python Learning (2 hrs - projects)' },
+                { start: '11:00', end: '11:30', activity: '☕ Break / Snack' },
+                { start: '11:30', end: '13:00', activity: '💻 CAD Software Learning (1.5 hrs)' },
+                { start: '13:00', end: '14:00', activity: '🍳 Lunch (simple meal or leftovers)' },
+                { start: '14:00', end: '16:30', activity: '🍳 BATCH COOKING SESSION (2.5 hrs - Mon-Wed meals)' },
+                { start: '16:30', end: '17:00', activity: '🍳 Kitchen cleanup + Break' },
+                { start: '17:00', end: '18:30', activity: '🎹 Musical Instrument Practice (1.5 hrs)' },
+                { start: '18:30', end: '19:30', activity: '📋 College prep: Review week, organize notes' },
+                { start: '19:30', end: '20:00', activity: '☕ Light snack' },
+                { start: '20:00', end: '21:00', activity: '📋 Light college study (preview next week)' },
+                { start: '21:00', end: '21:30', activity: '🌐 Language Learning (fun immersion - series/music/reading)' },
+                { start: '21:30', end: '22:00', activity: '💆 Leisure time (social/hobbies)' },
+                { start: '22:00', end: '22:30', activity: '📋 Night routine + Prep for Monday' },
+                { start: '22:30', end: '07:00', activity: '😴 SLEEP (8.5 hours - recovery)' }
+            ]
+        };
+
+        let lastNotifiedActivity = null;
+        let notificationsEnabled = false;
+
+        function timeToMinutes(timeStr) {
+            const [hours, minutes] = timeStr.split(':').map(Number);
+            return hours * 60 + minutes;
+        }
+
+        function getCurrentActivity() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const currentTime = `${hours}:${minutes}`;
+            const currentMinutes = timeToMinutes(currentTime);
+
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const today = days[now.getDay()];
+            const todaySchedule = SCHEDULE[today];
+
+            for (let activity of todaySchedule) {
+                const startMin = timeToMinutes(activity.start);
+                const endMin = timeToMinutes(activity.end);
+
+                if (endMin < startMin) {
+                    if (currentMinutes >= startMin || currentMinutes < endMin) {
+                        return { activity, today, currentTime, currentMinutes };
+                    }
+                } else {
+                    if (currentMinutes >= startMin && currentMinutes < endMin) {
+                        return { activity, today, currentTime, currentMinutes };
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        function getNextActivity() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const currentTime = `${hours}:${minutes}`;
+            const currentMinutes = timeToMinutes(currentTime);
+
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const today = days[now.getDay()];
+            const todaySchedule = SCHEDULE[today];
+
+            for (let activity of todaySchedule) {
+                const startMin = timeToMinutes(activity.start);
+                if (startMin > currentMinutes) {
+                    return { activity, today };
+                }
+            }
+
+            const tomorrowIndex = (now.getDay() + 1) % 7;
+            const tomorrowName = days[tomorrowIndex];
+            const tomorrowSchedule = SCHEDULE[tomorrowName];
+            if (tomorrowSchedule && tomorrowSchedule.length > 0) {
+                return { activity: tomorrowSchedule[0], today: tomorrowName };
+            }
+
+            return null;
+        }
+
+        function updateCurrentActivity() {
+            const current = getCurrentActivity();
+            const container = document.getElementById('currentActivityContainer');
+
+            if (current) {
+                const endMin = timeToMinutes(current.activity.end);
+                const currentMin = current.currentMinutes;
+                let remainingMin = endMin - currentMin;
+
+                if (endMin < timeToMinutes(current.activity.start)) {
+                    remainingMin = (24 * 60 - currentMin) + endMin;
+                }
+
+                const remainingHours = Math.floor(remainingMin / 60);
+                const remainingMins = remainingMin % 60;
+                const timeRemainingStr = remainingHours > 0 
+                    ? `${remainingHours}h ${remainingMins}m left` 
+                    : `${remainingMins}m left`;
+
+                container.innerHTML = `
+                    <div class="current-activity">
+                        <div class="activity-name">${current.activity.activity}</div>
+                        <div class="activity-time">⏰ ${current.activity.start} - ${current.activity.end}</div>
+                        <div class="time-remaining">⏳ ${timeRemainingStr}</div>
+                    </div>
+                `;
+
+                if (notificationsEnabled && lastNotifiedActivity !== current.activity.activity) {
+                    showNotification(`Activity Changed: ${current.activity.activity}`);
+                    playNotificationSound();
+                    lastNotifiedActivity = current.activity.activity;
+                }
+            } else {
+                container.innerHTML = `
+                    <div style="text-align: center; color: var(--color-text-secondary); padding: 40px 20px;">
+                        <p>No scheduled activity at this time</p>
+                        <p style="font-size: 0.9em; margin-top: 10px;">Check back soon!</p>
+                    </div>
+                `;
+            }
+        }
+
+        function updateNextActivity() {
+            const next = getNextActivity();
+            const container = document.getElementById('nextActivityContainer');
+
+            if (next) {
+                container.innerHTML = `
+                    <div class="next-activity">
+                        <div class="next-activity-label">📍 ${next.today}</div>
+                        <div class="next-activity-name">${next.activity.activity}</div>
+                        <div class="next-activity-time">🕐 ${next.activity.start} - ${next.activity.end}</div>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div style="text-align: center; color: var(--color-text-secondary); padding: 40px 20px;">
+                        <p>No more activities today</p>
+                    </div>
+                `;
+            }
+        }
+
+        function updateScheduleList() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const currentTime = `${hours}:${minutes}`;
+            const currentMinutes = timeToMinutes(currentTime);
+
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            const today = days[now.getDay()];
+            const todaySchedule = SCHEDULE[today];
+
+            let html = '';
+            for (let activity of todaySchedule) {
+                const startMin = timeToMinutes(activity.start);
+                const endMin = timeToMinutes(activity.end);
+
+                let isActive = false;
+                let isPast = false;
+
+                if (endMin < startMin) {
+                    isActive = currentMinutes >= startMin || currentMinutes < endMin;
+                    isPast = currentMinutes >= endMin && currentMinutes < startMin;
+                } else {
+                    isActive = currentMinutes >= startMin && currentMinutes < endMin;
+                    isPast = currentMinutes >= endMin;
+                }
+
+                const className = isActive ? 'active' : isPast ? 'past' : '';
+                html += `
+                    <div class="schedule-item ${className}">
+                        <div class="schedule-time">${activity.start}-${activity.end}</div>
+                        <div class="schedule-activity">${activity.activity}</div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('scheduleList').innerHTML = html;
+        }
+
+        function initializeClock() {
+            const clockNumbers = document.getElementById('clockNumbers');
+            for (let i = 1; i <= 12; i++) {
+                const angle = (i - 3) * 30 * Math.PI / 180;
+                const x = 90 + 70 * Math.cos(angle);
+                const y = 90 + 70 * Math.sin(angle);
+                const numDiv = document.createElement('div');
+                numDiv.style.position = 'absolute';
+                numDiv.style.left = x + 'px';
+                numDiv.style.top = y + 'px';
+                numDiv.style.transform = 'translate(-50%, -50%)';
+                numDiv.style.fontSize = '14px';
+                numDiv.style.fontWeight = '600';
+                numDiv.style.color = 'var(--color-primary)';
+                numDiv.textContent = i;
+                clockNumbers.appendChild(numDiv);
+            }
+        }
+
+        function updateTime() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            
+            document.getElementById('currentTime').textContent = `${hours}:${minutes}:${seconds}`;
+
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            document.getElementById('currentDay').textContent = days[now.getDay()];
+
+            const totalSeconds = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+            const secondDegrees = (totalSeconds % 60) * 6;
+            const minuteDegrees = (now.getMinutes() * 60 + now.getSeconds()) * 0.1;
+            const hourDegrees = (now.getHours() % 12) * 30 + now.getMinutes() * 0.5;
+
+            document.getElementById('secondHand').style.transform = `rotate(${secondDegrees}deg)`;
+            document.getElementById('minuteHand').style.transform = `rotate(${minuteDegrees}deg)`;
+            document.getElementById('hourHand').style.transform = `rotate(${hourDegrees}deg)`;
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideIn 0.3s ease reverse';
+                setTimeout(() => notification.remove(), 300);
+            }, 4000);
+        }
+
+        function playNotificationSound() {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.frequency.value = 800;
+            oscillator.type = 'sine';
+
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+
+        function toggleNotifications() {
+            notificationsEnabled = !notificationsEnabled;
+            const button = event.target.closest('button');
+            const statusSpan = button.querySelector('#notificationStatus');
+            statusSpan.textContent = notificationsEnabled ? 'Disable Notifications' : 'Enable Notifications';
+            const message = notificationsEnabled ? '🔔 Notifications enabled!' : '🔕 Notifications disabled';
+            showNotification(message);
+        }
+
+        function scrollToNow() {
+            const scheduleList = document.getElementById('scheduleList');
+            const activeItem = scheduleList.querySelector('.schedule-item.active');
+            if (activeItem) {
+                activeItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        initializeClock();
+        updateTime();
+        updateCurrentActivity();
+        updateNextActivity();
+        updateScheduleList();
+
+        setInterval(() => {
+            updateTime();
+            updateCurrentActivity();
+            updateNextActivity();
+            updateScheduleList();
+        }, 1000);
+    </script>
+</body>
+</html>
